@@ -1,0 +1,33 @@
+# Blueprint Render — piano gratuito.
+# Il database NON sta su Render (filesystem effimero, niente disco persistente
+# sul free): usa Neon Postgres gratuito tramite DATABASE_URL.
+# I valori segreti (sync: false) vanno inseriti a mano nella dashboard Render:
+# mai scriverli in questo file.
+services:
+  - type: web
+    name: spaccabolla
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: node --version
+    startCommand: npm start
+    healthCheckPath: /salute
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: HOST
+        value: 0.0.0.0
+      # PORT la imposta Render automaticamente: l'app la legge da $PORT.
+      - key: DATABASE_URL
+        sync: false # connection string Neon (postgresql://...?sslmode=require)
+      - key: ADMIN_NAME
+        value: Spacca
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: TRUST_PROXY
+        value: "1"
