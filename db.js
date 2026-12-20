@@ -49,7 +49,25 @@ function neonEndpoint(connectionString) {
   return `https://${host}/sql`;
 }
 
+// Postgres non-Neon (es. Render Postgres): protocollo nativo via pg.
+// Neon resta su HTTP serverless, che non richiede connessioni persistenti.
+const isNeon = usePostgres && /\.neon\.tech$/i.test(new URL(DATABASE_URL).hostname);
+let pgPool = null;
+async function pgNativeQuery(sql, params = []) {
+  if (!pgPool) {
+    const { Pool } = require('pg');
+    pgPool = new Pool({ connectionString: DATABASE_URL,
+      ssl: /sslmode=require/i.test(DATABASE_URL) ? { rejectUnauthorized: false } : undefined,
+      max: 5 });
+  }
+  const r = await pgPool.query(toPgPlaceholders(sql), params);
+  const rows = r.rows || [];
+  return { rows, rowCount: r.rowCount ?? rows.length,
+    lastInsertRowid: rows[0] && rows[0].id != null ? Number(rows[0].id) : null };
+}
+
 async function pgQuery(sql, params = [], fetchImpl = fetch) {
+  if (!isNeon && fetchImpl === fetch) return pgNativeQuery(sql, params);
   const res = await fetchImpl(neonEndpoint(DATABASE_URL), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Neon-Connection-String': DATABASE_URL },

@@ -409,7 +409,16 @@ const server = http.createServer(async (req, res) => {
       if (pw.length < 8) return await fail('La password deve avere almeno 8 caratteri.');
       if (b.age18 !== '1') return await fail('Devi confermare di avere almeno 18 anni.');
       if (await one('SELECT id FROM users WHERE email=?', [email])) return await fail('Questa email è già registrata: prova ad accedere.');
-      const info = await q("INSERT INTO users(email,name,pass_hash) VALUES(?,?,?) RETURNING id", [email, name, hashPassword(pw)]);
+      // Primo accesso admin senza ADMIN_PASSWORD: se l'email coincide con
+      // ADMIN_EMAIL e non esiste ancora nessun admin, la registrazione
+      // diventa admin approvato (Spacca si registra subito dopo il deploy).
+      const adminEmail = normEmail(process.env.ADMIN_EMAIL);
+      const claimAdmin = adminEmail && email === adminEmail &&
+        !(await one("SELECT id FROM users WHERE role='admin'"));
+      const info = claimAdmin
+        ? await q("INSERT INTO users(email,name,pass_hash,role,status,approved_at) VALUES(?,?,?,'admin','approved',?) RETURNING id",
+            [email, process.env.ADMIN_NAME || name, hashPassword(pw), nowUtc()])
+        : await q("INSERT INTO users(email,name,pass_hash) VALUES(?,?,?) RETURNING id", [email, name, hashPassword(pw)]);
       await createSession(res, Number(info.lastInsertRowid));
       return redirect(res, '/');
     }
