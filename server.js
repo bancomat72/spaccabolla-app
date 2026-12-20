@@ -392,7 +392,7 @@ const server = http.createServer(async (req, res) => {
       if (user && user.status === 'rejected') return send(res, 200, await layout(user, 'Accesso non approvato',
         `<section class="hero"><h1>Accesso non approvato</h1><p>Spacca non ha approvato questa richiesta.</p></section>`));
       return send(res, 200, await layout(user, 'Pronostici gratuiti',
-        `<section class="hero"><h1>Spacca<span style="color:var(--accent)">bolla</span></h1>
+        `<section class="hero"><div class="auth-avatar">${logoAvatar('big')}</div><h1>Spacca<span style="color:var(--accent)">bolla</span></h1>
          <p>I pronostici gratuiti di Spacca: singole, multiple, scalate, marcatori e risultati esatti,
          con analisi tecniche.</p>
          <p><a class="btn" href="/registrati">Registrati gratis</a> <a class="btn secondary" href="/accedi">Accedi</a></p>
