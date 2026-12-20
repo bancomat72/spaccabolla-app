@@ -213,7 +213,7 @@ async function layout(user, title, body) {
   return `<!doctype html><html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · Spaccabolla</title>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head><body>
+<link rel="stylesheet" href="/style.css?v=3"><script src="/app.js?v=3" defer></script></head><body>
 <div class="shell">
 <aside class="sidebar"><a class="logo" href="/">Spacca<span>bolla</span></a><nav class="chatlist">${sidebar}</nav></aside>
 <div class="pane"><main>${body}</main>
@@ -248,12 +248,12 @@ function pickCard(p, user) {
   ${p.pinned ? '<div class="pinned-tag">📌 Messaggio fissato</div>' : ''}
   ${p.has_photo ? `<img class="post-photo" src="/pronostici/${p.id}/foto" alt="Foto allegata al pronostico" loading="lazy">` : ''}
   <div class="post-head"><span class="channel-name">Spaccabolla</span>
-  <span class="badge">${esc(CATEGORIES[p.category] || p.category)}</span>
-  <span class="badge ${esc(p.status)}">${statusIcon} ${esc(STATUSES[p.status] || p.status)}</span></div>
-  <h3>${esc(p.match)}</h3>
-  <div class="muted">${esc(p.competition)}${p.competition ? ' · ' : ''}🕘 ${esc(fmtKickoff(p.kickoff_at))}</div>
-  <p class="pick">${esc(p.pick)} ${p.odds != null ? `<span class="odds">@ ${fmtOdds(p.odds)}</span>` : ''}
-  ${p.stake_units != null ? `<span class="muted">· stake ${fmtNum(p.stake_units)} unità</span>` : ''}</p>
+  ${p.match ? `<span class="badge">${esc(CATEGORIES[p.category] || p.category)}</span>
+  <span class="badge ${esc(p.status)}">${statusIcon} ${esc(STATUSES[p.status] || p.status)}</span>` : ''}</div>
+  ${p.match ? `<h3>${esc(p.match)}</h3>
+  <div class="muted">${esc(p.competition)}${p.competition ? ' · ' : ''}🕘 ${esc(fmtKickoff(p.kickoff_at))}</div>` : ''}
+  ${p.pick ? `<p class="pick">${esc(p.pick)} ${p.odds != null ? `<span class="odds">@ ${fmtOdds(p.odds)}</span>` : ''}
+  ${p.stake_units != null ? `<span class="muted">· stake ${fmtNum(p.stake_units)} unità</span>` : ''}</p>` : ''}
   ${p.final_score ? `<p>Risultato finale: <strong>${esc(p.final_score)}</strong></p>` : ''}
   ${p.note ? `<p class="note">${esc(p.note).replace(/\n/g, '<br>')}</p>` : ''}
   <div class="post-meta"><span title="Visualizzazioni degli iscritti approvati">👁 ${p.views || 0}</span>
@@ -325,7 +325,10 @@ function parsePickForm(body) {
     final_score: String(body.final_score || '').trim().slice(0, 40) || null,
     pinned: body.pinned === '1' ? 1 : 0,
   };
-  if (!p.match || !p.pick) return { error: 'Partita e pronostico sono obbligatori.' };
+  const isPost = p.category === 'altro' && !p.match && !p.pick; // post libero foto+descrizione tipo Telegram
+  if (!isPost && (!p.match || !p.pick)) return { error: 'Partita e pronostico sono obbligatori.' };
+  if (isPost && !p.note && !(body._photo && body._photo.data && body._photo.data.length))
+    return { error: 'Scrivi una descrizione o allega una foto.' };
   if (p.odds != null && (p.odds < 1.01 || p.odds > 1000)) return { error: 'Quota non valida.' };
   if (p.stake_units != null && (p.stake_units < 0 || p.stake_units > 1000)) return { error: 'Stake non valido.' };
   let photo = null;
@@ -465,16 +468,14 @@ const server = http.createServer(async (req, res) => {
       const composer = isAdmin ? `
         <form class="composer" method="post" enctype="multipart/form-data" action="/admin/pronostici/nuovo">${csrfField(user)}
         <input type="hidden" name="torna" value="canale">
+        <input type="hidden" name="category" value="altro">
         <div class="composer-fields">
-          <input name="match" required maxlength="160" placeholder="Partita (es. Atalanta - Napoli)">
-          <div class="composer-row"><input name="pick" required maxlength="200" placeholder="Pronostico (es. Over 2,5 gol)">
-          <input name="odds" inputmode="decimal" placeholder="Quota 1,85" class="odds-input"></div>
-          <textarea name="note" rows="2" maxlength="2000" placeholder="Analisi (facoltativa)…"></textarea>
+          <textarea name="note" rows="3" maxlength="2000" placeholder="Scrivi la descrizione del post…"></textarea>
           <img class="post-photo preview photo-preview" alt="Anteprima foto" hidden>
-          <label class="attach-btn">📷 Allega foto<input class="photo-input" type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/gif" hidden></label>
+          <label class="attach-btn">📷 Foto<input class="photo-input" type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/gif" hidden></label>
         </div>
         <button class="sendbtn big" type="submit" title="Pubblica nel canale">➤</button></form>
-        <p class="muted composer-hint">Pubblicazione rapida nel canale · per data, categoria, stake e fissaggio usa <a href="/admin/pronostici/nuovo">il modulo completo</a>.</p>` : '';
+        <p class="muted composer-hint">Post foto + descrizione tipo Telegram · per partita, quota e stake usa <a href="/admin/pronostici/nuovo">il modulo pronostico completo</a>.</p>` : '';
       return send(res, 200, await layout(user, 'Canale Spaccabolla', `
         ${channelHeader(user, await subscriberCount())}
         <form class="searchbar" method="get" action="/pronostici">
