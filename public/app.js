@@ -144,7 +144,7 @@
       var box = el('div', 'crop-box');
       var head = el('div', 'crop-head');
       head.append(el('b', null, '✂️ Ritaglia foto'),
-        el('span', 'muted', 'Trascina per spostare, pizzica o usa lo zoom'));
+        el('span', 'muted', 'Sposta con un dito, pizzica per zoomare'));
       var stage = el('div', 'crop-stage');
       var frame = el('div', 'crop-frame');
       var img = el('img', 'crop-img');
@@ -177,10 +177,10 @@
       var cancelBtn = el('button', 'btn secondary', 'Annulla'); cancelBtn.type = 'button';
       var originalBtn = el('button', 'btn secondary', 'Usa originale'); originalBtn.type = 'button';
       originalBtn.hidden = file.size > MAX_BYTES;
-      var confirmBtn = el('button', 'btn', '✓ Ritaglia'); confirmBtn.type = 'button';
+      var confirmBtn = el('button', 'btn', '✓ Fatto'); confirmBtn.type = 'button';
       actions.append(cancelBtn, originalBtn, confirmBtn);
 
-      box.append(head, stage, aspectRow, zoomRow, actions);
+      box.append(head, stage, actions); // semplice tipo Telegram: niente formati ne' slider
       overlay.append(box);
       document.body.append(overlay);
       document.body.classList.add('crop-open');
@@ -209,7 +209,7 @@
         img.style.width = w + 'px';
         img.style.height = h + 'px';
         img.style.transform = 'translate(' + state.x + 'px,' + state.y + 'px)';
-        handle.hidden = state.aspect.ratio != null;
+        handle.hidden = true;
         zoom.value = String(state.zoom);
       }
       function center() {
@@ -324,7 +324,7 @@
           return showPreview(cropped);
         }).catch(function () {
           confirmBtn.disabled = false;
-          confirmBtn.textContent = '✓ Ritaglia';
+          confirmBtn.textContent = '✓ Fatto';
           alert('Ritaglio non riuscito in questo browser. Puoi usare la foto originale.');
           originalBtn.hidden = file.size > MAX_BYTES;
         });
