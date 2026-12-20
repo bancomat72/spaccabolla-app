@@ -393,7 +393,7 @@ const server = http.createServer(async (req, res) => {
         `<section class="hero"><h1>Accesso non approvato</h1><p>Spacca non ha approvato questa richiesta.</p></section>`));
       return send(res, 200, await layout(user, 'Pronostici gratuiti',
         `<section class="hero"><h1>Spacca<span style="color:var(--accent)">bolla</span></h1>
-         <p>I pronostici gratuiti di Spacca, fuori da Telegram: singole, multiple, scalate, marcatori e risultati esatti,
+         <p>I pronostici gratuiti di Spacca: singole, multiple, scalate, marcatori e risultati esatti,
          con analisi tecniche.</p>
          <p><a class="btn" href="/registrati">Registrati gratis</a> <a class="btn secondary" href="/accedi">Accedi</a></p>
          <p class="muted">Per entrare inserisci la tua email e registrati gratis: Spacca approva la richiesta, poi vedi il canale con i pronostici. Solo per maggiorenni.</p></section>`));
@@ -475,7 +475,7 @@ const server = http.createServer(async (req, res) => {
           <label class="attach-btn">📷 Foto<input class="photo-input" type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/gif" hidden></label>
         </div>
         <button class="sendbtn big" type="submit" title="Pubblica nel canale">➤</button></form>
-        <p class="muted composer-hint">Post foto + descrizione tipo Telegram · per partita, quota e stake usa <a href="/admin/pronostici/nuovo">il modulo pronostico completo</a>.</p>` : '';
+        <p class="muted composer-hint">Post foto + descrizione · per partita, quota e stake usa <a href="/admin/pronostici/nuovo">il modulo pronostico completo</a>.</p>` : '';
       return send(res, 200, await layout(user, 'Canale Spaccabolla', `
         ${channelHeader(user, await subscriberCount())}
         <form class="searchbar" method="get" action="/pronostici">
