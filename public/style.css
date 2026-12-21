@@ -172,3 +172,8 @@ border-radius:999px;padding:.45rem 1rem;font:inherit;font-weight:700;cursor:poin
 .crop-corner.ne{right:-22px;top:-22px;cursor:nesw-resize}.crop-corner.ne::after{left:8px;bottom:8px;border-left:0;border-bottom:0;border-radius:0 6px 0 0}
 .crop-corner.sw{left:-22px;bottom:-22px;cursor:nesw-resize}.crop-corner.sw::after{right:8px;top:8px;border-right:0;border-top:0;border-radius:0 0 0 6px}
 .crop-corner.se{right:-22px;bottom:-22px;cursor:nwse-resize}.crop-corner.se::after{left:8px;top:8px;border-left:0;border-top:0;border-radius:0 0 6px 0}
+
+.photo-tools .remove-photo{background:#5a1f24;color:#fff;padding:.7rem 1.1rem;font-size:1rem}
+.crop-actions .danger{background:#5a1f24;color:#fff;border:0;border-radius:999px;padding:.6rem 1.1rem;font:inherit;font-weight:700;cursor:pointer}
+
+.post-admin{display:flex;gap:.5rem;margin-top:.6rem}.post-admin .danger{background:#5a1f24;color:#fff}

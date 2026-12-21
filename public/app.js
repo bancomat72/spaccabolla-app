@@ -47,7 +47,7 @@
     tools.hidden = true;
     var cropBtn = el('button', 'attach-btn', '✂️ Ritaglia');
     cropBtn.type = 'button';
-    var removeBtn = el('button', 'attach-btn', '🗑 Rimuovi foto');
+    var removeBtn = el('button', 'attach-btn remove-photo', '✕ Elimina foto');
     removeBtn.type = 'button';
     var gifNote = el('span', 'muted', 'GIF: ritaglio non disponibile, viene pubblicata com\u2019è.');
     gifNote.hidden = true;
@@ -72,7 +72,7 @@
       });
     }
 
-    removeBtn.addEventListener('click', clearPhoto);
+    removeBtn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); clearPhoto(); });
     cropBtn.addEventListener('click', function () {
       var orig = originals.get(input) || (input.files && input.files[0]);
       if (orig) openCropper(orig, true);
@@ -166,10 +166,11 @@
 
       var actions = el('div', 'crop-actions');
       var cancelBtn = el('button', 'btn secondary', 'Annulla'); cancelBtn.type = 'button';
+      var deleteBtn = el('button', 'btn danger', '✕ Elimina foto'); deleteBtn.type = 'button';
       var originalBtn = el('button', 'btn secondary', 'Usa originale'); originalBtn.type = 'button';
       originalBtn.hidden = file.size > MAX_BYTES;
       var confirmBtn = el('button', 'btn', '✓ Fatto'); confirmBtn.type = 'button';
-      actions.append(cancelBtn, originalBtn, confirmBtn);
+      actions.append(deleteBtn, cancelBtn, originalBtn, confirmBtn);
       box.append(head, stage, actions);
       overlay.append(box);
       document.body.append(overlay);
@@ -251,6 +252,7 @@
       function onKey(e) { if (e.key === 'Escape') cancelBtn.click(); }
       document.addEventListener('keydown', onKey);
 
+      deleteBtn.addEventListener('click', function () { close(); clearPhoto(); });
       cancelBtn.addEventListener('click', function () {
         close();
         if (!isRecrop) clearPhoto();
