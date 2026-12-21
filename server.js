@@ -259,7 +259,7 @@ function pickCard(p, user) {
   <div class="post-meta"><span title="Visualizzazioni degli iscritti approvati">👁 ${p.views || 0}</span>
   <span>${when ? esc(when.time) : ''}</span></div>
   ${user ? reactionBar(p, user) : ''}
-  ${user && user.role === 'admin' ? `<div class="post-admin"><a class="btn small secondary" href="/admin/pronostici/${p.id}/modifica">✏️ Modifica</a><form class="inline" method="post" action="/admin/pronostici/${p.id}/elimina">${csrfField(user)}<input type="hidden" name="torna" value="canale"><button class="btn small danger" type="submit">🗑 Elimina foto/post</button></form></div>` : ''}
+  ${user && user.role === 'admin' ? `<div class="post-admin"><a class="btn small secondary" href="/admin/pronostici/${p.id}/modifica">✏️ Modifica</a><a class="btn small danger" href="/admin/pronostici/${p.id}/elimina">🗑 Elimina foto/post</a></div>` : ''}
   </article>`;
 }
 function channelHeader(user, subs) {
@@ -574,6 +574,13 @@ const server = http.createServer(async (req, res) => {
         await q(`UPDATE picks SET match=?,competition=?,kickoff_at=?,category=?,pick=?,odds=?,stake_units=?,note=?,status=?,final_score=?,pinned=?${photoSql},updated_at=? WHERE id=?`,
           [p.match, p.competition, p.kickoff_at, p.category, p.pick, p.odds, p.stake_units, p.note, p.status, p.final_score, p.pinned, ...photoArgs, nowUtc(), Number(edit[1])]);
         return redirect(res, '/admin/pronostici');
+      }
+      const delPage = route.match(/^\/admin\/pronostici\/(\d+)\/elimina$/);
+      if (delPage && req.method === 'GET') {
+        return send(res, 200, await layout(user, 'Elimina post',
+          `<section class="card"><h1>Eliminare questo post?</h1><p>La foto e il post spariscono dal canale per tutti.</p>
+           <form method="post" action="/admin/pronostici/${delPage[1]}/elimina">${csrfField(user)}<input type="hidden" name="torna" value="canale">
+           <button class="btn danger big" type="submit">🗑 Sì, elimina</button> <a class="btn secondary" href="/pronostici">Annulla</a></form></section>`));
       }
       const quick = route.match(/^\/admin\/pronostici\/(\d+)\/(stato|elimina|fissa)$/);
       if (quick && req.method === 'POST') {
