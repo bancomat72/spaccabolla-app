@@ -177,3 +177,13 @@ border-radius:999px;padding:.45rem 1rem;font:inherit;font-weight:700;cursor:poin
 .crop-actions .danger{background:#5a1f24;color:#fff;border:0;border-radius:999px;padding:.6rem 1.1rem;font:inherit;font-weight:700;cursor:pointer}
 
 .post-admin{display:flex;gap:.5rem;margin-top:.6rem}.post-admin .danger{background:#5a1f24;color:#fff}
+/* Post come Telegram: foto a tutto bordo, descrizione sotto nella stessa bolla */
+.post{padding:0;overflow:hidden;border-radius:16px 16px 16px 6px;background:#23212e}
+.post .post-photo{border-radius:0;margin:0;width:100%}
+.post-body{padding:.65rem .85rem .55rem}
+.post .note{font-size:1.05rem;line-height:1.45}
+.post .reactions{margin-top:.5rem}
+.post .reaction{padding:.35rem .8rem;font-size:1rem}
+.post-admin{padding:0 .85rem .7rem}
+.composer{border-radius:999px;align-items:center}
+.composer textarea{border-radius:999px;resize:none;padding:.7rem 1rem}
