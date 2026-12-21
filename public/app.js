@@ -144,34 +144,25 @@
       var box = el('div', 'crop-box');
       var head = el('div', 'crop-head');
       head.append(el('b', null, '✂️ Ritaglia foto'),
-        el('span', 'muted', 'Sposta con un dito, pizzica per zoomare'));
+        el('span', 'muted', 'Trascina gli angoli per ritagliare, come su Telegram'));
       var stage = el('div', 'crop-stage');
-      var frame = el('div', 'crop-frame');
-      var img = el('img', 'crop-img');
+      var wrap = el('div', 'crop-wrap');
+      var img = el('img', 'crop-full');
       img.src = loaded.src;
       img.alt = '';
       img.draggable = false;
+      var rect = el('div', 'crop-rect');
       var grid = el('div', 'crop-grid');
-      var handle = el('div', 'crop-handle');
-      handle.title = 'Trascina per ridimensionare (formato Libero)';
-      frame.append(img, grid, handle);
-      stage.append(frame);
-
-      var aspectRow = el('div', 'crop-aspects');
-      var aspectBtns = ASPECTS.map(function (a) {
-        var b = el('button', 'crop-aspect', a.label);
-        b.type = 'button';
-        b.dataset.aspect = a.id;
-        b.addEventListener('click', function () { setAspect(a); });
-        aspectRow.append(b);
-        return b;
+      rect.append(grid);
+      var corners = {};
+      ['nw', 'ne', 'sw', 'se'].forEach(function (pos) {
+        var c = el('div', 'crop-corner ' + pos);
+        c.dataset.pos = pos;
+        corners[pos] = c;
+        rect.append(c);
       });
-
-      var zoomRow = el('div', 'crop-zoom');
-      var zoom = document.createElement('input');
-      zoom.type = 'range'; zoom.min = '1'; zoom.max = '4'; zoom.step = '0.01'; zoom.value = '1';
-      zoom.setAttribute('aria-label', 'Zoom foto');
-      zoomRow.append(el('span', null, '🔍'), zoom);
+      wrap.append(img, rect);
+      stage.append(wrap);
 
       var actions = el('div', 'crop-actions');
       var cancelBtn = el('button', 'btn secondary', 'Annulla'); cancelBtn.type = 'button';
@@ -179,123 +170,77 @@
       originalBtn.hidden = file.size > MAX_BYTES;
       var confirmBtn = el('button', 'btn', '✓ Fatto'); confirmBtn.type = 'button';
       actions.append(cancelBtn, originalBtn, confirmBtn);
-
-      box.append(head, stage, actions); // semplice tipo Telegram: niente formati ne' slider
+      box.append(head, stage, actions);
       overlay.append(box);
       document.body.append(overlay);
       document.body.classList.add('crop-open');
 
-      var state = { aspect: ASPECTS[0], fw: 0, fh: 0, zoom: 1, x: 0, y: 0 };
-
-      function stageBox() {
-        var w = Math.min(window.innerWidth * 0.92, 560);
-        var h = Math.min(window.innerHeight * 0.52, 520);
-        return { w: Math.max(240, w), h: Math.max(200, h) };
-      }
-      function fitFrame(ratio) {
-        var s = stageBox();
-        var fw = s.w, fh = fw / ratio;
-        if (fh > s.h) { fh = s.h; fw = fh * ratio; }
-        state.fw = Math.round(fw); state.fh = Math.round(fh);
-      }
-      function baseScale() { return Math.max(state.fw / iw, state.fh / ih); }
+      // Foto intera visibile; riquadro di ritaglio sopra, inizialmente tutto
+      var maxW = Math.min(window.innerWidth * 0.92, 560);
+      var maxH = Math.min(window.innerHeight * 0.58, 560);
+      var scale = Math.min(maxW / iw, maxH / ih);
+      var W = Math.round(iw * scale), H = Math.round(ih * scale);
+      wrap.style.width = W + 'px';
+      wrap.style.height = H + 'px';
+      var r = { x: 0, y: 0, w: W, h: H };
+      var MIN = 60;
       function layout() {
-        var scale = baseScale() * state.zoom;
-        var w = iw * scale, h = ih * scale;
-        state.x = Math.min(0, Math.max(state.fw - w, state.x));
-        state.y = Math.min(0, Math.max(state.fh - h, state.y));
-        frame.style.width = state.fw + 'px';
-        frame.style.height = state.fh + 'px';
-        img.style.width = w + 'px';
-        img.style.height = h + 'px';
-        img.style.transform = 'translate(' + state.x + 'px,' + state.y + 'px)';
-        handle.hidden = true;
-        zoom.value = String(state.zoom);
+        r.w = Math.max(MIN, Math.min(W, r.w));
+        r.h = Math.max(MIN, Math.min(H, r.h));
+        r.x = Math.max(0, Math.min(W - r.w, r.x));
+        r.y = Math.max(0, Math.min(H - r.h, r.y));
+        rect.style.left = r.x + 'px';
+        rect.style.top = r.y + 'px';
+        rect.style.width = r.w + 'px';
+        rect.style.height = r.h + 'px';
       }
-      function center() {
-        var scale = baseScale() * state.zoom;
-        state.x = (state.fw - iw * scale) / 2;
-        state.y = (state.fh - ih * scale) / 2;
-      }
-      function setAspect(a) {
-        state.aspect = a;
-        aspectBtns.forEach(function (b) { b.classList.toggle('active', b.dataset.aspect === a.id); });
-        fitFrame(a.ratio || (iw / ih));
-        state.zoom = 1;
-        center();
-        layout();
-      }
-      function setZoom(z, cx, cy) {
-        var old = baseScale() * state.zoom;
-        state.zoom = Math.min(4, Math.max(1, z));
-        var scale = baseScale() * state.zoom;
-        if (cx == null) { cx = state.fw / 2; cy = state.fh / 2; }
-        // Mantiene fermo il punto sotto le dita/cursore
-        state.x = cx - (cx - state.x) * (scale / old);
-        state.y = cy - (cy - state.y) * (scale / old);
-        layout();
-      }
+      layout();
 
-      zoom.addEventListener('input', function () { setZoom(Number(zoom.value)); });
-      frame.addEventListener('wheel', function (e) {
+      // Trascina il riquadro per spostarlo
+      rect.addEventListener('pointerdown', function (e) {
+        if (e.target.classList.contains('crop-corner')) return;
         e.preventDefault();
-        var r = frame.getBoundingClientRect();
-        setZoom(state.zoom * (e.deltaY < 0 ? 1.08 : 0.92), e.clientX - r.left, e.clientY - r.top);
-      }, { passive: false });
-
-      // Trascina per spostare; due dita per zoom (pinch)
-      var pointers = new Map();
-      var lastPinch = null;
-      frame.addEventListener('pointerdown', function (e) {
-        if (e.target === handle) return;
-        frame.setPointerCapture(e.pointerId);
-        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        lastPinch = null;
-      });
-      frame.addEventListener('pointermove', function (e) {
-        if (!pointers.has(e.pointerId)) return;
-        var prev = pointers.get(e.pointerId);
-        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (pointers.size === 1) {
-          state.x += e.clientX - prev.x;
-          state.y += e.clientY - prev.y;
-          layout();
-        } else if (pointers.size === 2) {
-          var pts = Array.from(pointers.values());
-          var dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-          var mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
-          if (lastPinch) {
-            var r = frame.getBoundingClientRect();
-            state.x += mid.x - lastPinch.mid.x;
-            state.y += mid.y - lastPinch.mid.y;
-            setZoom(state.zoom * (dist / lastPinch.dist), mid.x - r.left, mid.y - r.top);
-          }
-          lastPinch = { dist: dist, mid: mid };
-        }
-      });
-      function endPointer(e) { pointers.delete(e.pointerId); lastPinch = null; }
-      frame.addEventListener('pointerup', endPointer);
-      frame.addEventListener('pointercancel', endPointer);
-
-      // Formato Libero: trascina l'angolo per ridimensionare il riquadro
-      handle.addEventListener('pointerdown', function (e) {
-        e.stopPropagation();
-        handle.setPointerCapture(e.pointerId);
-        var start = { x: e.clientX, y: e.clientY, fw: state.fw, fh: state.fh };
-        function move(ev) {
-          var s = stageBox();
-          state.fw = Math.round(Math.min(s.w, Math.max(120, start.fw + (ev.clientX - start.x))));
-          state.fh = Math.round(Math.min(s.h, Math.max(90, start.fh + (ev.clientY - start.y))));
-          layout();
-        }
+        rect.setPointerCapture(e.pointerId);
+        var sx = e.clientX, sy = e.clientY, ox = r.x, oy = r.y;
+        function move(ev) { r.x = ox + ev.clientX - sx; r.y = oy + ev.clientY - sy; layout(); }
         function up() {
-          handle.removeEventListener('pointermove', move);
-          handle.removeEventListener('pointerup', up);
-          handle.removeEventListener('pointercancel', up);
+          rect.removeEventListener('pointermove', move);
+          rect.removeEventListener('pointerup', up);
+          rect.removeEventListener('pointercancel', up);
         }
-        handle.addEventListener('pointermove', move);
-        handle.addEventListener('pointerup', up);
-        handle.addEventListener('pointercancel', up);
+        rect.addEventListener('pointermove', move);
+        rect.addEventListener('pointerup', up);
+        rect.addEventListener('pointercancel', up);
+      });
+
+      // Trascina un angolo per allargare/stringere il ritaglio
+      Object.keys(corners).forEach(function (pos) {
+        var c = corners[pos];
+        c.addEventListener('pointerdown', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          c.setPointerCapture(e.pointerId);
+          var sx = e.clientX, sy = e.clientY;
+          var o = { x: r.x, y: r.y, w: r.w, h: r.h };
+          function move(ev) {
+            var dx = ev.clientX - sx, dy = ev.clientY - sy;
+            if (pos.indexOf('e') >= 0) r.w = o.w + dx;
+            if (pos.indexOf('s') >= 0) r.h = o.h + dy;
+            if (pos.indexOf('w') >= 0) { r.x = o.x + dx; r.w = o.w - dx; }
+            if (pos.indexOf('n') >= 0) { r.y = o.y + dy; r.h = o.h - dy; }
+            if (r.w < MIN) { if (pos.indexOf('w') >= 0) r.x = o.x + o.w - MIN; r.w = MIN; }
+            if (r.h < MIN) { if (pos.indexOf('n') >= 0) r.y = o.y + o.h - MIN; r.h = MIN; }
+            layout();
+          }
+          function up() {
+            c.removeEventListener('pointermove', move);
+            c.removeEventListener('pointerup', up);
+            c.removeEventListener('pointercancel', up);
+          }
+          c.addEventListener('pointermove', move);
+          c.addEventListener('pointerup', up);
+          c.addEventListener('pointercancel', up);
+        });
       });
 
       function close() {
@@ -308,7 +253,7 @@
 
       cancelBtn.addEventListener('click', function () {
         close();
-        if (!isRecrop) clearPhoto(); // annullando la prima scelta, niente foto
+        if (!isRecrop) clearPhoto();
       });
       originalBtn.addEventListener('click', function () {
         setInputFile(input, file);
@@ -331,9 +276,8 @@
       });
 
       function cropToFile() {
-        var scale = baseScale() * state.zoom;
-        var sx = -state.x / scale, sy = -state.y / scale;
-        var sw = state.fw / scale, sh = state.fh / scale;
+        var sx = r.x / scale, sy = r.y / scale;
+        var sw = r.w / scale, sh = r.h / scale;
         return new Promise(function (resolve, reject) {
           var src = new Image();
           src.onload = function () {
@@ -363,8 +307,6 @@
           src.src = loaded.src;
         });
       }
-
-      setAspect(ASPECTS[0]);
     }
   });
 })();
