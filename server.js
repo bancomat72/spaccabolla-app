@@ -259,7 +259,7 @@ function pickCard(p, user) {
   <div class="post-meta"><span title="Visualizzazioni degli iscritti approvati">👁 ${p.views || 0}</span>
   <span>${when ? esc(when.time) : ''}</span></div>
   ${user ? reactionBar(p, user) : ''}
-  ${user && user.role === 'admin' ? `<div class="post-admin"><a class="btn small secondary" href="/admin/pronostici/${p.id}/modifica">✏️ Modifica</a><form class="inline" method="post" action="/admin/pronostici/${p.id}/elimina" onsubmit="return confirm('Eliminare questo post?')">${csrfField(user)}<input type="hidden" name="torna" value="canale"><button class="btn small danger" type="submit">🗑 Elimina post</button></form></div>` : ''}
+  ${user && user.role === 'admin' ? `<div class="post-admin"><a class="btn small secondary" href="/admin/pronostici/${p.id}/modifica">✏️ Modifica</a><form class="inline" method="post" action="/admin/pronostici/${p.id}/elimina">${csrfField(user)}<input type="hidden" name="torna" value="canale"><button class="btn small danger" type="submit">🗑 Elimina foto/post</button></form></div>` : ''}
   </article>`;
 }
 function channelHeader(user, subs) {
