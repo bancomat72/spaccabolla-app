@@ -213,7 +213,7 @@ async function layout(user, title, body) {
   return `<!doctype html><html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · Spaccabolla</title>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css?v=5"><script src="/app.js?v=5" defer></script></head><body>
+<link rel="stylesheet" href="/style.css?v=6"><script src="/app.js?v=6" defer></script></head><body>
 <div class="shell">
 <aside class="sidebar"><a class="logo" href="/">Spacca<span>bolla</span></a><nav class="chatlist">${sidebar}</nav></aside>
 <div class="pane"><main>${body}</main>
@@ -247,6 +247,7 @@ function pickCard(p, user) {
   return `<article class="post" id="post-${p.id}">
   ${p.pinned ? '<div class="pinned-tag">📌 Messaggio fissato</div>' : ''}
   ${p.has_photo ? `<img class="post-photo" src="/pronostici/${p.id}/foto" alt="Foto allegata al pronostico" loading="lazy">` : ''}
+  <div class="post-body">
   <div class="post-head"><span class="channel-name">Spaccabolla</span>
   ${p.match ? `<span class="badge">${esc(CATEGORIES[p.category] || p.category)}</span>
   <span class="badge ${esc(p.status)}">${statusIcon} ${esc(STATUSES[p.status] || p.status)}</span>` : ''}</div>
@@ -258,7 +259,7 @@ function pickCard(p, user) {
   ${p.note ? `<p class="note">${esc(p.note).replace(/\n/g, '<br>')}</p>` : ''}
   <div class="post-meta"><span title="Visualizzazioni degli iscritti approvati">👁 ${p.views || 0}</span>
   <span>${when ? esc(when.time) : ''}</span></div>
-  ${user ? reactionBar(p, user) : ''}
+  ${user ? reactionBar(p, user) : ''}</div>
   ${user && user.role === 'admin' ? `<div class="post-admin"><a class="btn small secondary" href="/admin/pronostici/${p.id}/modifica">✏️ Modifica</a><a class="btn small danger" href="/admin/pronostici/${p.id}/elimina">🗑 Elimina foto/post</a></div>` : ''}
   </article>`;
 }
@@ -471,7 +472,7 @@ const server = http.createServer(async (req, res) => {
         <input type="hidden" name="torna" value="canale">
         <input type="hidden" name="category" value="altro">
         <div class="composer-fields">
-          <textarea name="note" rows="3" maxlength="2000" placeholder="Scrivi la descrizione del post…"></textarea>
+          <textarea name="note" rows="3" maxlength="2000" placeholder="Post"></textarea>
           <img class="post-photo preview photo-preview" alt="Anteprima foto" hidden>
           <label class="attach-btn">📷 Foto<input class="photo-input" type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/gif" hidden></label>
         </div>
