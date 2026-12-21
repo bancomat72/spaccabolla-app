@@ -213,7 +213,7 @@ async function layout(user, title, body) {
   return `<!doctype html><html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · Spaccabolla</title>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css?v=4"><script src="/app.js?v=4" defer></script></head><body>
+<link rel="stylesheet" href="/style.css?v=5"><script src="/app.js?v=5" defer></script></head><body>
 <div class="shell">
 <aside class="sidebar"><a class="logo" href="/">Spacca<span>bolla</span></a><nav class="chatlist">${sidebar}</nav></aside>
 <div class="pane"><main>${body}</main>
@@ -259,6 +259,7 @@ function pickCard(p, user) {
   <div class="post-meta"><span title="Visualizzazioni degli iscritti approvati">👁 ${p.views || 0}</span>
   <span>${when ? esc(when.time) : ''}</span></div>
   ${user ? reactionBar(p, user) : ''}
+  ${user && user.role === 'admin' ? `<div class="post-admin"><a class="btn small secondary" href="/admin/pronostici/${p.id}/modifica">✏️ Modifica</a><form class="inline" method="post" action="/admin/pronostici/${p.id}/elimina" onsubmit="return confirm('Eliminare questo post?')">${csrfField(user)}<input type="hidden" name="torna" value="canale"><button class="btn small danger" type="submit">🗑 Elimina post</button></form></div>` : ''}
   </article>`;
 }
 function channelHeader(user, subs) {
